@@ -31,4 +31,31 @@ class AdminController extends Controller
             'admin' => $admin
         ], 201);
     }
+        // متد ورود ادمین
+   public function login(Request $request)
+{
+    $validated = $request->validate([
+        'email' => 'required|email',
+        'password' => 'required|string',
+    ]);
+
+    $admin = Admin::where('email', $validated['email'])->first();
+
+    if (!$admin || !Hash::check($validated['password'], $admin->password)) {
+        return response()->json([
+            'message' => 'Invalid credentials',
+        ], 401);
+    }
+
+    // ساخت توکن فقط پس از ورود موفق
+    $token = $admin->createToken('admin-token')->plainTextToken;
+
+    return response()->json([
+        'message' => 'Login successful',
+        'token' => $token,
+        'admin' => $admin,
+    ], 200);
+}
+
+
 }

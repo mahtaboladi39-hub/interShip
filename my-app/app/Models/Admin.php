@@ -3,17 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Laravel\Sanctum\HasApiTokens;
 
 class Admin extends Model
 {
-    // این ستون‌ها اجازه دارند با کد مقداردهی شوند
+    use HasApiTokens;
+
     protected $fillable = [
         'name',
         'email',
         'password',
     ];
 
-    // برای امنیت، پسورد هنگام خروجی گرفتن پنهان می‌ماند
     protected $hidden = [
         'password',
     ];
