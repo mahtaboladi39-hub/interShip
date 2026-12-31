@@ -8,7 +8,7 @@ use App\Models\ClassRoom;
 
 class SchoolController extends Controller
 {
-    // ۱. تسک: add-student (ثبت دانشجو)
+    
     public function addStudent(Request $request)
     {
         $validated = $request->validate([
@@ -25,15 +25,14 @@ class SchoolController extends Controller
         ], 201);
     }
 
-    // ۲. تسک: add-class (ثبت کلاس)
     public function addClass(Request $request)
     {
         $validated = $request->validate([
-            'title' => 'required|string|max:100',
+            'name' => 'required|string|max:100',
         ]);
 
         $classRoom = ClassRoom::create([
-            'title' => $validated['title'],
+            'name' => $validated['name'],
         ]);
 
         return response()->json([
@@ -41,7 +40,7 @@ class SchoolController extends Controller
             'data' => $classRoom,
         ], 201);
     }
-        // ۳. تسک: add-student-to-class (افزودن دانشجو به کلاس)
+
     public function addStudentToClass(Request $request)
     {
         $validated = $request->validate([
@@ -49,26 +48,33 @@ class SchoolController extends Controller
             'class_room_id' => 'required|exists:class_rooms,id',
         ]);
 
-        $student = Student::findOrFail($validated['student_id']);
-
-        // وصل کردن دانشجو به کلاس در جدول واسط (بدون ثبت تکراری با syncWithoutDetaching)
-        $student->classRooms()->syncWithoutDetaching([$validated['class_room_id']]);
+        $classRoom = ClassRoom::findOrFail($validated['class_room_id']);
+        $classRoom->students()->syncWithoutDetaching([$validated['student_id']]);
 
         return response()->json([
             'message' => 'دانشجو با موفقیت به کلاس اضافه شد',
         ], 200);
     }
-        // ۴. تسک: get-class-students-by-class-id (دانشجویان یک کلاس با آیدی کلاس)
+
     public function getClassStudents($id)
     {
         $classRoom = ClassRoom::with('students')->findOrFail($id);
 
         return response()->json([
             'class_id' => $classRoom->id,
-            'class_title' => $classRoom->title,
+            'class_name' => $classRoom->name,
             'students' => $classRoom->students,
         ], 200);
     }
 
+    public function getStudentClasses($id)
+    {
+        $student = Student::with('classRooms')->findOrFail($id);
 
+        return response()->json([
+            'student_id' => $student->id,
+            'student_name' => $student->name,
+            'classes' => $student->classRooms,
+        ], 200);
+    }
 }

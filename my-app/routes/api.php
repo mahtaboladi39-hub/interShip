@@ -32,11 +32,17 @@ Route::middleware('auth:santcum')->group(function ()  {
     
 });
 use App\Http\Controllers\SchoolController;
+
 Route::post('/students', [SchoolController::class, 'addStudent']);
+
 
 Route::post('/classes', [SchoolController::class, 'addClass']);
 
-// 3. افزودن دانشجو به کلاس (add-student-to-class)
+
 Route::post('/classes/add-student', [SchoolController::class, 'addStudentToClass']);
-// 5. دریافت کلاس‌های یک دانشجو با آیدی دانشجو (get-student-classes-by-student-id)
+
+
+Route::get('/classes/{id}/students', [SchoolController::class, 'getClassStudents']);
+
+
 Route::get('/students/{id}/classes', [SchoolController::class, 'getStudentClasses']);
